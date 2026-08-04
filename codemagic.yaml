@@ -7,20 +7,17 @@ workflows:
     scripts:
       - name: Generate missing Android platform files
         script: |
-          # المشروع يحتوي فقط على كود lib/ - هذه الخطوة تولّد مجلدات android/ios
-          # المطلوبة تلقائياً (تُنشأ عادة عبر flutter create) دون المساس بالكود الحالي
+          cp -r lib lib_backup
           cp pubspec.yaml pubspec.yaml.bak
           flutter create . --platforms=android --org com.melkitechurch --project-name melkite_church_app
+          rm -rf lib
+          mv lib_backup lib
           cp pubspec.yaml.bak pubspec.yaml
           rm pubspec.yaml.bak
+          wc -l lib/main.dart
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build APK (release, unsigned)
-        script: |
-          flutter build apk --release --no-tree-shake-icons
+        script: flutter build apk --release --no-tree-shake-icons
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
-    publishing:
-      email:
-        recipients:
-          - your-email@example.com   # ضع بريدك هنا ليصلك رابط الـ APK
