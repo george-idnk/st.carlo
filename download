@@ -1,0 +1,11 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+ios/Flutter/Flutter.podspec
+android/local.properties
+**/GoogleService-Info.plist
+**/google-services.json

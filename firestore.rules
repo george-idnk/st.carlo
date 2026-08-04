@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // الروزنامة: الجميع يقرأ، الأب فقط يكتب
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // الصلوات: الجميع يقرأ، الأب فقط يكتب
+    match /prayers/{prayerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // معرض الصور: الجميع يقرأ، الأب فقط يرفع/يحذف
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+    }
+
+    // القراءات اليومية (اختياري إن استُخدم Firestore بدل API خارجي)
+    match /daily_readings/{date} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // طلبات الصلاة: أي شخص يمكنه الإرسال، القراءة العامة فقط للطلبات العلنية
+    match /prayer_requests/{requestId} {
+      allow create: if true;
+      allow read: if resource.data.isPublic == true || isAdmin();
+      allow update: if true; // للسماح بزيادة عداد "صليت لأجل هذا"
+      allow delete: if isAdmin();
+    }
+
+    // بيانات المسؤولين
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // يُدار يدوياً من Firebase Console
+    }
+  }
+}

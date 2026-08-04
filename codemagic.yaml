@@ -1,0 +1,26 @@
+workflows:
+  android-apk:
+    name: Melkite Church App - Android APK
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    scripts:
+      - name: Generate missing Android platform files
+        script: |
+          # المشروع يحتوي فقط على كود lib/ - هذه الخطوة تولّد مجلدات android/ios
+          # المطلوبة تلقائياً (تُنشأ عادة عبر flutter create) دون المساس بالكود الحالي
+          cp pubspec.yaml pubspec.yaml.bak
+          flutter create . --platforms=android --org com.melkitechurch --project-name melkite_church_app
+          cp pubspec.yaml.bak pubspec.yaml
+          rm pubspec.yaml.bak
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build APK (release, unsigned)
+        script: |
+          flutter build apk --release --no-tree-shake-icons
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com   # ضع بريدك هنا ليصلك رابط الـ APK
